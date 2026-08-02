@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>🎱 당구 - 3구 / 4구</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1 id="gameTitle" contenteditable="true" spellcheck="false"
+        title="클릭해서 제목을 바꿀 수 있어요">🎱 오권교, 민경국, 김주철의 당구 게임</h1>
+    <p class="tagline">3구 · 4구 캐롬 당구 — 마우스로 조준하고 당겨서 발사 <span class="edit-hint">(제목을 눌러 수정)</span></p>
+  </header>
+
+  <!-- ===== 시작 화면 ===== -->
+  <section id="menu">
+    <div class="card">
+      <h2>게임 설정</h2>
+
+      <div class="field">
+        <label>게임 방식</label>
+        <div class="seg" id="modeSeg">
+          <button class="seg-btn active" data-mode="3">3구 <span>(내 공으로 나머지 두 공 맞히기)</span></button>
+          <button class="seg-btn" data-mode="4">4구 <span>(빨간 공 2개 모두 맞히기)</span></button>
+        </div>
+      </div>
+
+      <div class="field two">
+        <div>
+          <label>플레이어 1 <span class="dot white"></span></label>
+          <input id="p1name" type="text" maxlength="10" placeholder="플레이어 1" value="플레이어 1" />
+        </div>
+        <div>
+          <label>플레이어 2 <span class="dot yellow"></span></label>
+          <input id="p2name" type="text" maxlength="10" placeholder="플레이어 2" value="플레이어 2" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>P2 조작</label>
+        <div class="seg" id="oppSeg">
+          <button class="seg-btn active" data-opp="human">사람과 대전</button>
+          <button class="seg-btn" data-opp="cpu">컴퓨터와 대전</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>목표 점수 (먼저 도달하면 승리): <b id="goalLabel">5</b>점</label>
+        <input id="goal" type="range" min="1" max="20" value="5" />
+      </div>
+
+      <button id="startBtn" class="primary">게임 시작</button>
+      <p class="hint">별도 설치 없이 브라우저에서 바로 실행됩니다.</p>
+    </div>
+  </section>
+
+  <!-- ===== 게임 화면 ===== -->
+  <section id="game" class="hidden">
+    <div class="scoreboard">
+      <div class="pscore" id="ps1">
+        <span class="pdot white"></span>
+        <span class="pname" id="name1">P1</span>
+        <span class="pval" id="score1">0</span>
+      </div>
+      <div class="turnbox">
+        <div class="turn-label">현재 차례</div>
+        <div class="turn-name" id="turnName">P1</div>
+      </div>
+      <div class="pscore" id="ps2">
+        <span class="pdot yellow"></span>
+        <span class="pname" id="name2">P2</span>
+        <span class="pval" id="score2">0</span>
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <canvas id="board"></canvas>
+      <div id="msg" class="msg hidden"></div>
+    </div>
+
+    <div class="controls">
+      <div class="power">
+        <span>파워</span>
+        <div class="power-bar"><div id="powerFill"></div></div>
+      </div>
+      <div class="btns">
+        <button id="rematchBtn" class="ghost">다시하기</button>
+        <button id="menuBtn" class="ghost">메뉴로</button>
+      </div>
+    </div>
+    <p class="help">🖱️ 흰(또는 노랑) 내 공을 잡고 <b>반대 방향으로 당긴 뒤 놓으면</b> 발사됩니다. 세게 당길수록 강하게!</p>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
