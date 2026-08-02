@@ -11,7 +11,7 @@
 // ---------- 물리/치수 설정 ----------
 const W = 900, H = 500, RAIL = 40, R = 13;
 const FRICTION = 0.988, STOP = 0.05;
-const MAX_SPEED = 22, MAX_PULL = 150;
+const MAX_SPEED = 33, MAX_PULL = 150;   // 발사 최대 속도(힘). 22 → 33 (약 50% 강화)
 const WALL_LOSS = 0.80, BALL_LOSS = 0.96;
 const L = RAIL + R, RT = W - RAIL - R, T = RAIL + R, B = H - RAIL - R;
 const now = () => performance.now();
@@ -258,32 +258,42 @@ function endGame(winner) {
 // =========================================================
 function step() {
   const balls = State.balls;
-  for (const b of balls) {
-    b.x += b.vx; b.y += b.vy;
-    b.vx *= FRICTION; b.vy *= FRICTION;
-    if (b.x < L) { b.x = L; b.vx = Math.abs(b.vx) * WALL_LOSS; }
-    else if (b.x > RT) { b.x = RT; b.vx = -Math.abs(b.vx) * WALL_LOSS; }
-    if (b.y < T) { b.y = T; b.vy = Math.abs(b.vy) * WALL_LOSS; }
-    else if (b.y > B) { b.y = B; b.vy = -Math.abs(b.vy) * WALL_LOSS; }
-  }
-  for (let i = 0; i < balls.length; i++) {
-    for (let j = i + 1; j < balls.length; j++) {
-      const a = balls[i], c = balls[j];
-      let dx = c.x - a.x, dy = c.y - a.y;
-      let dist = Math.hypot(dx, dy);
-      const min = R * 2;
-      if (dist === 0) { dx = 0.01; dy = 0; dist = 0.01; }
-      if (dist < min) {
-        const nx = dx / dist, ny = dy / dist, overlap = (min - dist) / 2;
-        a.x -= nx * overlap; a.y -= ny * overlap;
-        c.x += nx * overlap; c.y += ny * overlap;
-        const va = a.vx * nx + a.vy * ny, vc = c.vx * nx + c.vy * ny, diff = vc - va;
-        a.vx += nx * diff * BALL_LOSS; a.vy += ny * diff * BALL_LOSS;
-        c.vx -= nx * diff * BALL_LOSS; c.vy -= ny * diff * BALL_LOSS;
-        registerContact(a, c);
+  // 빠른 공이 한 프레임에 지름 이상 이동하면 충돌을 지나칠 수 있으므로
+  // 가장 빠른 공 기준으로 여러 서브스텝으로 나눠 계산한다(터널링 방지).
+  let maxV = 0;
+  for (const b of balls) { const s = Math.hypot(b.vx, b.vy); if (s > maxV) maxV = s; }
+  const sub = Math.max(1, Math.ceil(maxV / (R * 0.8)));
+
+  for (let s = 0; s < sub; s++) {
+    for (const b of balls) {
+      b.x += b.vx / sub; b.y += b.vy / sub;
+      if (b.x < L) { b.x = L; b.vx = Math.abs(b.vx) * WALL_LOSS; }
+      else if (b.x > RT) { b.x = RT; b.vx = -Math.abs(b.vx) * WALL_LOSS; }
+      if (b.y < T) { b.y = T; b.vy = Math.abs(b.vy) * WALL_LOSS; }
+      else if (b.y > B) { b.y = B; b.vy = -Math.abs(b.vy) * WALL_LOSS; }
+    }
+    for (let i = 0; i < balls.length; i++) {
+      for (let j = i + 1; j < balls.length; j++) {
+        const a = balls[i], c = balls[j];
+        let dx = c.x - a.x, dy = c.y - a.y;
+        let dist = Math.hypot(dx, dy);
+        const min = R * 2;
+        if (dist === 0) { dx = 0.01; dy = 0; dist = 0.01; }
+        if (dist < min) {
+          const nx = dx / dist, ny = dy / dist, overlap = (min - dist) / 2;
+          a.x -= nx * overlap; a.y -= ny * overlap;
+          c.x += nx * overlap; c.y += ny * overlap;
+          const va = a.vx * nx + a.vy * ny, vc = c.vx * nx + c.vy * ny, diff = vc - va;
+          a.vx += nx * diff * BALL_LOSS; a.vy += ny * diff * BALL_LOSS;
+          c.vx -= nx * diff * BALL_LOSS; c.vy -= ny * diff * BALL_LOSS;
+          registerContact(a, c);
+        }
       }
     }
   }
+  // 마찰은 프레임당 한 번 적용
+  for (const b of balls) { b.vx *= FRICTION; b.vy *= FRICTION; }
+
   let anyMoving = false;
   for (const b of balls) {
     if (Math.hypot(b.vx, b.vy) > STOP) anyMoving = true;
